@@ -8920,13 +8920,17 @@ static ssize_t ntc_alarm_show(struct class *c,
 	struct battery_chg_dev *bcdev = container_of(c, struct battery_chg_dev,
 						battery_class);
 	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_XM];
-	int rc;
+	int rc, val;
 
 	rc = read_property_id(bcdev, pst, XM_PROP_NTC_ALARM);
 	if (rc < 0)
 		return rc;
 
-	return scnprintf(buf, PAGE_SIZE, "%u", pst->prop[XM_PROP_NTC_ALARM]);
+	val = (int)pst->prop[XM_PROP_NTC_ALARM];
+	if (val < 0)
+		val = 0;
+
+	return scnprintf(buf, PAGE_SIZE, "%d", val);
 }
 static CLASS_ATTR_RW(ntc_alarm);
 
@@ -10997,9 +11001,10 @@ static int add_xiaomi_uevent(struct device *dev, struct kobj_uevent_env *env)
 	add_uevent_var(env, uevent_string);
 #endif
 
-	ntc_alarm_show(&(bcdev->battery_class), NULL, prop_buf);
-	snprintf(uevent_string, MAX_UEVENT_LENGTH, "POWER_SUPPLY_NTC_ALARM=%s", prop_buf);
-	add_uevent_var(env, uevent_string);
+	if (ntc_alarm_show(&(bcdev->battery_class), NULL, prop_buf) > 0) {
+		snprintf(uevent_string, MAX_UEVENT_LENGTH, "POWER_SUPPLY_NTC_ALARM=%s", prop_buf);
+		add_uevent_var(env, uevent_string);
+	}
 
 	dev_err(bcdev->dev," %s ", env->envp[env->envp_idx -1]);
 
