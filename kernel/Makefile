@@ -164,7 +164,9 @@ CONFIG_FAKE_DISABLE ?= \
 	CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG \
 	CONFIG_KSU_SUSFS_OPEN_REDIRECT \
 	CONFIG_KSU_SUSFS_SUS_MAP \
-	CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
+	CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER \
+	CONFIG_NOMOUNT \
+	CONFIG_BBG
 export CONFIG_FAKE_DISABLE
 CONFIG_OPTIONS_LIST := $(strip $(CONFIG_FAKE_DISABLE))
 
@@ -183,4 +185,4 @@ quiet_cmd_genikh = CHK     $(obj)/kheaders_data.tar.xz
 $(obj)/kheaders_data.tar.xz: FORCE
 	$(call cmd,genikh)
 
-clean-files := kheaders_data.tar.xz kheaders.md5
+clean-files := kheaders_data.tar.xz kheaders.md5 .config.patched
