@@ -97,7 +97,7 @@ static bool ghost_task_ready = false;
 	atomic_t:   atomic_set    \
 )(&(target), (value))
 
-void __init init_ghost_task(void)
+static void __init init_ghost_task(void)
 {
 	memcpy(&ghost_task, &init_task, sizeof(struct task_struct));
 	
